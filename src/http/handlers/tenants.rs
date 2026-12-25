@@ -49,7 +49,7 @@ pub async fn update(mut tenant: Tenant, Valid(input): Valid<NewTenant>) -> larav
     Ok(Json(tenant))
 }
 
-pub async fn destory(tenant: Tenant) -> laravel::Result<NoContent> {
+pub async fn destroy(tenant: Tenant) -> laravel::Result<NoContent> {
     tenant.delete().await?;
 
     Ok(NoContent)
