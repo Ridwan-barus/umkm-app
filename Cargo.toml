@@ -11,7 +11,7 @@ name = "app"
 
 [dependencies]
 chrono = "0.4.46"
-laravel-rust = { version = "0.5", features = ["database-postgres", "redis", "sqs"] }
+laravel-rust = { version = "0.5", features = ["database-sqlite", "redis", "sqs"] }
 mimalloc = "0.1"
 rust_decimal = "1.43.0"
 serde = { version = "1", features = ["derive"] }
