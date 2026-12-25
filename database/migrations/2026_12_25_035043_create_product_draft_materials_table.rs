@@ -13,7 +13,7 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
             table.decimal("unit_cost", 14, 2);
             table.timestamps();
 
-            table.index(&["tenant_id", "product_id"]);
+            table.index(["tenant_id", "product_id"]);
         })
         .await
 }

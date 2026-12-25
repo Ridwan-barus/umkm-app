@@ -28,9 +28,9 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
 
             table.timestamps();
 
-            table.index(&["tenant_id", "status"]);
-            table.index(&["tenant_id", "marketplace", "status"]);
-            table.unique(&[
+            table.index(["tenant_id", "status"]);
+            table.index(["tenant_id", "marketplace", "status"]);
+            table.unique([
                 "tenant_id",
                 "marketplace",
                 "source_url",

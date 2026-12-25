@@ -20,7 +20,7 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
 
             table.timestamps();
 
-            table.index(&["tenant_id", "run_type", "created_at"]);
+            table.index(["tenant_id", "run_type", "created_at"]);
         })
         .await
 }

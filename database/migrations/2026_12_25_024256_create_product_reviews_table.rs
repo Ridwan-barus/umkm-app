@@ -11,7 +11,7 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
             table.text("body");
             table.timestamp("scraped_at").use_current();
 
-            table.index(&["tenant_id", "product_id", "scraped_at"]);
+            table.index(["tenant_id", "product_id", "scraped_at"]);
         })
         .await
 }
