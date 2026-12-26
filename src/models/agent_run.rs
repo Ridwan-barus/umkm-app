@@ -1,20 +1,14 @@
-use laravel::time::Timestamp;
-use serde::{Deserialize, Serialize};
+use laravel::{model::model, time::Timestamp};
 use serde_json::Value;
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum AgentRunType {
-    DraftGeneration,
-    ProductAnalysis,
-}
+// use crate::models::TenantScope;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[model]
 pub struct AgentRun {
     pub id: u64,
     pub tenant_id: u64,
     pub product_id: u64,
-    pub run_type: AgentRunType,
+    pub run_type: String,
     pub model: String,
     pub prompt_version: String,
     pub status: String,
@@ -25,3 +19,12 @@ pub struct AgentRun {
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
+
+// pub struct AgentRunPolicy;
+//
+// #[policy]
+// impl AgentRunPolicy {
+//     pub fn access(&self, scope: TenantScope, run: &AgentRun) -> bool {
+//         scope.tenant_id == run.tenant_id
+//     }
+// }

@@ -20,4 +20,11 @@ impl TenantFactory {
             plan: "free",
         })
     }
+
+    pub fn build(name: impl Into<String>, plan: impl Into<String>) -> impl IntoCreate<Tenant> {
+        create!(Tenant {
+            name: name.into(),
+            plan: plan.into()
+        })
+    }
 }
