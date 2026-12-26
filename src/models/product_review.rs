@@ -24,19 +24,4 @@ impl ProductReviewFactory {
             scraped_at: laravel::now(),
         })
     }
-
-    pub fn build(
-        tenant_id: u64,
-        product_id: u64,
-        rating: i16,
-        body: impl Into<String>,
-    ) -> impl IntoCreate<ProductReview> {
-        create!(ProductReview {
-            tenant_id: tenant_id,
-            product_id: product_id,
-            rating: rating,
-            body: body.into(),
-            scraped_at: laravel::now(),
-        })
-    }
 }
