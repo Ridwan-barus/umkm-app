@@ -21,6 +21,14 @@ pub struct AgentRun {
     pub updated_at: Timestamp,
 }
 
+#[model]
+pub struct AgentRunProduct {
+    pub id: u64,
+    pub tenant_id: u64,
+    pub agent_run_id: u64,
+    pub product_id: u64,
+}
+
 #[factory(AgentRun)]
 pub struct AgentRunFactory;
 
