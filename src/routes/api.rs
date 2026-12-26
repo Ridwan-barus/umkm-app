@@ -11,6 +11,7 @@ use crate::http::handlers::tenants;
 pub fn routes(route: &mut Router) {
     route.get("/version", async || Json(json!({ "laravel": laravel::VERSION })));
 
+    // crud data model
     resource!(tenants);
     resource!(products);
     resource!(product_reviews);
