@@ -10,33 +10,22 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
             table.string("status").default("draft");
             // scraped / ai agent
             table.string("origin");
-
-            table.string("marketplace").nullable();
-            table.text("source_url").nullable();
-            table.string("external_id").nullable();
-            table.string("ingest_batch_id").nullable();
-            // queued / parsed / partial / failed
-            table.string("ingest_status").nullable();
-
+            table.string("import_batch_id").nullable();
+            table.string("marketplace");
             table.string("title");
             table.decimal("price", 14, 2).default(0);
+            table.decimal("estimated_hpp", 14, 2).nullable();
+            table.decimal("estimated_fee_tax", 14, 2).nullable();
+            table.decimal("estimated_margin_pct", 6, 2).nullable();
             table.decimal("rating", 3, 2).nullable();
-            table.big_integer("sales_count").default(0);
-
+            table.integer("sales_count").default(0);
             table.jsonb("specs_json").nullable();
             table.jsonb("variants_json").nullable();
 
             table.timestamps();
 
-            table.index(["tenant_id", "status"]);
-            table.index(["tenant_id", "marketplace", "status"]);
-            table.unique([
-                "tenant_id",
-                "marketplace",
-                "source_url",
-                "external_id",
-                "ingest_batch_id",
-            ]);
+            table.index(["tenant_id", "status", "marketplace"]);
+            table.index(["tenant_id", "import_batch_id"]);
         })
         .await
 }
