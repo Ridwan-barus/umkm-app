@@ -44,40 +44,6 @@ export default function Register() {
                     {/* Card Form */}
                     <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
                         <form onSubmit={handleSubmit} className="space-y-4">
-                            {/* Nama Usaha / Tenant */}
-                            <div>
-                                <label
-                                    htmlFor="store_name"
-                                    className="block text-xs font-medium text-slate-700 mb-1.5"
-                                >
-                                    Nama Usaha / Toko
-                                </label>
-                                <input
-                                    id="store_name"
-                                    type="text"
-                                    name="store_name"
-                                    autoComplete="organization"
-                                    autoFocus
-                                    value={data.store_name}
-                                    onChange={(e) =>
-                                        setData("store_name", e.target.value)
-                                    }
-                                    placeholder="Contoh: Kopi Nusantara"
-                                    aria-invalid={Boolean(errors.store_name)}
-                                    className={`w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 ${
-                                        errors.store_name
-                                            ? "border-rose-500 focus:border-rose-600 focus:ring-rose-600"
-                                            : "border-slate-300 focus:border-slate-900 focus:ring-slate-900"
-                                    }`}
-                                    required
-                                />
-                                {errors.store_name && (
-                                    <p className="mt-1 text-xs text-rose-600">
-                                        {errors.store_name}
-                                    </p>
-                                )}
-                            </div>
-
                             {/* Nama Lengkap */}
                             <div>
                                 <label
