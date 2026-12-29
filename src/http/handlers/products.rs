@@ -1,10 +1,13 @@
-use laravel::http::{Created, NoContent};
-use laravel::model::{create, update};
+// use laravel::http::{Created, NoContent};
+use laravel::inertia::{self, Page, props};
+// use laravel::model::{create, update};
+use laravel::numeric::Decimal;
 use laravel::prelude::*;
 use laravel::validation::Sometimes;
-use serde_json::Value;
+// use serde_json::Value;
 
-use crate::models::Product;
+// use crate::http::handlers::products;
+use crate::models::{Product, ProductPolicy, User};
 
 #[laravel::input(fills = Product)]
 #[validate(anyone)]
@@ -15,20 +18,19 @@ pub struct NewProduct {
     pub status: String,
     #[validate(required)]
     pub origin: String,
-    pub marketplace: Option<String>,
-    pub source_url: Option<String>,
-    pub external_id: Option<String>,
-    pub ingest_batch_id: Option<String>,
-    pub ingest_status: Option<String>,
+    pub marketplace: String,
     #[validate(required, max_length(255))]
     pub title: String,
     #[validate(required)]
-    pub price: f32,
-    pub rating: Option<f32>,
+    pub price: Decimal,
+    pub estimated_hpp: Option<Decimal>,
+    pub estimated_fee_tax: Option<Decimal>,
+    pub estimated_margin_pct: Option<Decimal>,
+    pub rating: Option<Decimal>,
     #[validate(required)]
-    pub sales_count: u64,
-    pub specs_json: Option<Value>,
-    pub variants_json: Option<Value>,
+    pub sales_count: i32,
+    // pub specs_json: Option<Value>,
+    // pub variants_json: Option<Value>,
 }
 
 #[laravel::input(fills = Product)]
@@ -37,42 +39,79 @@ pub struct EditProduct {
     pub status: Sometimes<String>,
     #[validate(required, max_length(255))]
     pub title: Sometimes<String>,
-    pub price: Sometimes<f32>,
-    pub rating: Sometimes<Option<f32>>,
-    pub sales_count: Sometimes<u64>,
-    pub specs_json: Sometimes<Option<Value>>,
-    pub variants_json: Sometimes<Option<Value>>,
+    pub price: Sometimes<Decimal>,
+    pub rating: Sometimes<Option<Decimal>>,
+    pub sales_count: Sometimes<i32>,
+    // pub specs_json: Sometimes<Option<Value>>,
+    // pub variants_json: Sometimes<Option<Value>>,
 }
 
-pub async fn index() -> laravel::Result<Json<Vec<Product>>> {
-    let product = Product::query()
+#[laravel::query]
+pub struct ProductFilters {
+    pub status: Option<String>,      // "published" | "draft"
+    pub marketplace: Option<String>, // "all" | "shopee" | "tiktok" | "tokopedia"
+    #[default = 1]
+    #[validate(min_value(1))]
+    pub page: u32,
+}
+
+pub async fn index(
+    Authenticated(_user): Authenticated<User>,
+    Query(filters): Query<ProductFilters>,
+) -> laravel::Result<Page> {
+    let status = match filters.status.as_deref() {
+        Some("draft") => "draft",
+        _ => "published",
+    };
+
+    let mut query = Product::query().filter(Product::status.eq(status));
+
+    if let Some(mp) = filters.marketplace.as_deref() {
+        if !mp.is_empty() && mp != "all" {
+            query = query.filter(Product::marketplace.eq(mp));
+        }
+    }
+
+    let products = query
         .latest(Product::created_at)
         .order_by(Product::id.desc())
-        .limit(50)
-        .get()
+        .paginate(12)
         .await?;
 
-    Ok(Json(product))
+    let marketplace = filters.marketplace.unwrap_or_else(|| "all".to_string());
+    let filter_props = serde_json::json!({
+        "status": status,
+        "marketplace": marketplace,
+    });
+
+    Ok(inertia::render(
+        "Products/Index",
+        props! {
+            products,
+            filters => filter_props,
+        },
+    ))
 }
 
-pub async fn show(product: Product) -> Json<Product> {
-    Json(product)
+pub async fn show(Authenticated(user): Authenticated<User>, product: Product) -> laravel::Result<Page> {
+    user.authorize(ProductPolicy::view, &product).await?;
+    Ok(inertia::render("Products/Show", props! { product }))
 }
 
-pub async fn store(Valid(input): Valid<NewProduct>) -> laravel::Result<Created<Product>> {
-    let product = create!(Product { ..input }).await?;
-
-    Ok(Created(product))
-}
-
-pub async fn update(mut product: Product, Valid(input): Valid<EditProduct>) -> laravel::Result<Json<Product>> {
-    update!(product { ..input }).await?;
-
-    Ok(Json(product))
-}
-
-pub async fn destroy(product: Product) -> laravel::Result<NoContent> {
-    product.delete().await?;
-
-    Ok(NoContent)
-}
+// pub async fn store(Valid(input): Valid<NewProduct>) -> laravel::Result<Created<Product>> {
+//     let product = create!(Product { ..input }).await?;
+//
+//     Ok(Created(product))
+// }
+//
+// pub async fn update(mut product: Product, Valid(input): Valid<EditProduct>) -> laravel::Result<Json<Product>> {
+//     update!(product { ..input }).await?;
+//
+//     Ok(Json(product))
+// }
+//
+// pub async fn destroy(product: Product) -> laravel::Result<NoContent> {
+//     product.delete().await?;
+//
+//     Ok(NoContent)
+// }
